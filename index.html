@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중당 · 중교 달력</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      --bg:#f7f8fa;--card:#fff;--text:#17191c;--muted:#7a8088;--line:#e9ebef;
+      --primary:#3f67ff;--primary-soft:#eef2ff;--secondary:#00a17a;--secondary-soft:#eafaf5;
+      --danger:#e14b4b;--danger-soft:#fff3f3;--shadow:0 8px 30px rgba(22,28,45,.06);--radius:20px;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit} button{cursor:pointer}
+    .app{max-width:1180px;margin:0 auto;padding:24px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .title-wrap h1{font-size:24px;margin:0 0 4px;font-weight:700}.subtitle{font-size:13px;color:var(--muted)}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;color:var(--text)}
+    .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)} .btn.danger{color:var(--danger)}
+    .editor-chip{font-size:12px;color:#555;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 12px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .calendar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    .month-head{display:flex;align-items:center;justify-content:center;gap:18px;padding:18px;border-bottom:1px solid var(--line)}
+    .month-head h2{font-size:20px;margin:0;min-width:160px;text-align:center}.iconbtn{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:22px;line-height:1}
+    .weekdays,.grid{display:grid;grid-template-columns:repeat(5,1fr)}
+    .weekdays{background:#fafbfc;border-bottom:1px solid var(--line)} .weekdays div{padding:12px 8px;text-align:center;font-size:13px;font-weight:700;color:#686e76}
+    .day{min-height:172px;padding:12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;background:#fff;display:flex;flex-direction:column}
+    .day:nth-child(5n){border-right:none}.day.empty{background:#fbfcfd}.date-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.date{font-weight:700;font-size:14px}.today .date{background:var(--primary);color:#fff;border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+    .holiday-name{font-size:10px;color:var(--danger);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:115px;text-align:right;font-weight:700}
+    .day.holiday-day{background:#fffafa}.day.holiday-day .date{color:var(--danger)}.day.holiday-day.today .date{color:#fff}
+    .holiday-box{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;color:var(--danger);text-align:center;padding:12px 4px}.holiday-box strong{font-size:13px}.holiday-box span{font-size:11px;color:#9c7272}
+    .slot{display:flex;align-items:center;gap:8px;border-radius:12px;padding:9px 10px;margin-top:8px;cursor:pointer;min-height:38px;border:1px solid transparent}.slot:hover{filter:brightness(.98)}
+    .slot.duty{background:var(--primary-soft)}.slot.swap{background:var(--secondary-soft)}.badge{font-size:11px;font-weight:800;border-radius:8px;padding:3px 6px}.duty .badge{color:var(--primary);background:#fff}.swap .badge{color:var(--secondary);background:#fff}.name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.placeholder{color:#8b9098;font-weight:500}
+    .modified{margin-top:auto;padding-top:10px;font-size:10px;color:#9499a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.modified strong{color:#6e747c;font-weight:600}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.show{display:flex}.modal{width:min(520px,100%);background:#fff;border-radius:20px;padding:20px;box-shadow:0 25px 70px rgba(0,0,0,.18)}
+    .modal h3{margin:0 0 6px;font-size:20px}.modal p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.55}.field{margin-bottom:14px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#5e646c}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:#9fb0ff;box-shadow:0 0 0 3px #eef2ff}
+    .last-info{margin:2px 0 14px;padding:10px 12px;border-radius:11px;background:#f7f8fa;color:#717780;font-size:11px;line-height:1.5;display:none}.last-info.show{display:block}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.mapping-list{max-height:330px;overflow:auto;border-top:1px solid var(--line);margin-top:12px}.mapping-row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.arrow{color:#999}.mini{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}.status{font-size:12px;color:var(--muted);margin-top:10px}.status.ok{color:var(--secondary)}.status.error{color:var(--danger)}
+    .setup{margin-top:16px;padding:14px 16px;border:1px dashed #cbd1dc;border-radius:14px;background:#fff;font-size:12px;color:#626873;line-height:1.6}.setup strong{color:#30343a}.holiday-note{margin-top:10px;font-size:11px;color:#858b93;text-align:right}
+    @media(max-width:760px){.app{padding:12px}.topbar{align-items:flex-start}.title-wrap h1{font-size:21px}.actions{justify-content:flex-end}.actions .btn{padding:9px 10px}.editor-chip{width:100%;max-width:150px;padding:8px 10px}.day{min-height:138px;padding:8px}.slot{padding:7px 6px;gap:5px}.badge{font-size:10px}.name{font-size:11px}.holiday-name{max-width:70px;font-size:9px}.weekdays div{padding:10px 4px}.month-head{padding:14px}.month-head h2{font-size:18px;min-width:140px}.modified{font-size:9px;padding-top:7px}.mapping-row{grid-template-columns:1fr auto 1fr}.mapping-row>div{grid-column:1/-1;text-align:right}.mapping-row>button{grid-column:1/-1}.holiday-box strong{font-size:12px}.holiday-box span{font-size:10px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1>중당 · 중교 달력</h1>
+      <div class="subtitle">평일만 표시 · 공휴일 자동 제외 · 중당 선택 시 중교 자동등록</div>
+    </div>
+    <div class="actions">
+      <button class="editor-chip" id="editorBtn" title="수정자 이름 변경">수정자: 설정 필요</button>
+      <button class="btn" id="mappingBtn">매칭 관리</button>
+    </div>
+  </div>
+
+  <section class="calendar-card">
+    <div class="month-head"><button class="iconbtn" id="prevBtn">‹</button><h2 id="monthTitle"></h2><button class="iconbtn" id="nextBtn">›</button></div>
+    <div class="weekdays"><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div></div>
+    <div class="grid" id="calendarGrid"></div>
+  </section>
+  <div class="holiday-note" id="holidayNote">대한민국 공휴일 정보를 확인 중...</div>
+  <div class="setup" id="setupBox"><strong>처음 한 번만 설정:</strong> <code>config.js</code>에 Supabase URL과 anon key를 넣으면 카톡 링크로 여러 명이 같은 달력을 실시간 공유할 수 있습니다. 값이 없으면 현재 기기에서만 테스트 모드로 작동합니다.</div>
+</div>
+
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal">
+    <h3 id="modalDateTitle">날짜</h3><p>중당을 선택하면 연결된 중교가 자동으로 입력됩니다. 중교는 그 날짜에 한해 직접 바꿀 수 있습니다.</p>
+    <div class="last-info" id="dayLastInfo"></div>
+    <div class="field"><label>중당</label><select id="dutySelect"><option value="">선택 안 함</option></select></div>
+    <div class="field"><label>중교</label><input id="swapInput" placeholder="중교 이름" /></div>
+    <div class="status" id="dayStatus"></div>
+    <div class="modal-actions"><button class="btn danger" id="deleteDayBtn">삭제</button><button class="btn" data-close="dayModal">취소</button><button class="btn primary" id="saveDayBtn">저장</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="mappingModal">
+  <div class="modal">
+    <h3>중당 · 중교 매칭 관리</h3><p>한 중당에는 중교 1명만 고정 연결됩니다. 매칭을 수정해도 이미 저장된 과거 일정은 바뀌지 않습니다.</p>
+    <div class="mapping-row" style="grid-template-columns:1fr auto 1fr auto;border-top:1px solid var(--line)">
+      <input class="mini" id="newDuty" placeholder="중당 이름"/><span class="arrow">→</span><input class="mini" id="newSwap" placeholder="중교 이름"/><button class="mini" id="addMappingBtn">추가</button>
+    </div>
+    <div class="mapping-list" id="mappingList"></div><div class="status" id="mappingStatus"></div>
+    <div class="modal-actions"><button class="btn" data-close="mappingModal">닫기</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editorModal">
+  <div class="modal">
+    <h3>수정자 이름 설정</h3>
+    <p>이 기기에서 일정을 저장하거나 수정할 때 기록될 이름입니다. 한 번 입력하면 이 브라우저에 저장되며 언제든 변경할 수 있습니다.</p>
+    <div class="field"><label>내 이름</label><input id="editorNameInput" maxlength="30" placeholder="예: 김영환" /></div>
+    <div class="status" id="editorStatus"></div>
+    <div class="modal-actions"><button class="btn primary" id="saveEditorBtn">저장</button></div>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script>
+const CFG = window.APP_CONFIG || {};
+const online = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && !CFG.supabaseUrl.includes('YOUR_'));
+const db = online ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+let viewDate = new Date();
+let selectedDate = null;
+let mappings = [];
+let schedules = {};
+let editorName = localStorage.getItem('lunchDutyEditorName') || '';
+const holidayCache = {};
+let holidayModule = null;
+let renderSeq = 0;
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+function localGet(k, fallback){try{return JSON.parse(localStorage.getItem(k)) ?? fallback}catch{return fallback}}
+function localSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function esc(t=''){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function monthName(d){return `${d.getFullYear()}년 ${d.getMonth()+1}월`}
+function formatUpdatedAt(iso){
+  if(!iso) return '';
+  const d=new Date(iso); if(Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+}
+function updateEditorChip(){
+  $('#editorBtn').textContent = editorName ? `수정자: ${editorName}` : '수정자: 설정 필요';
+}
+function ensureEditorName(){
+  if(editorName) return true;
+  $('#editorNameInput').value=''; $('#editorStatus').textContent=''; show('editorModal'); setTimeout(()=>$('#editorNameInput').focus(),50); return false;
+}
+async function loadHolidayYear(year){
+  if(holidayCache[year]) return holidayCache[year];
+  try{
+    if(!holidayModule) holidayModule = await import('https://cdn.jsdelivr.net/npm/@hyunbinseo/holidays-kr@5/+esm');
+    const preset = await holidayModule.getHolidayPreset(String(year));
+    holidayCache[year] = preset || {};
+    return holidayCache[year];
+  }catch(err){
+    console.warn('공휴일 정보를 불러오지 못했습니다.',err);
+    holidayCache[year] = {};
+    return holidayCache[year];
+  }
+}
+async function loadData(){
+  if(online){
+    const [{data:m,error:me},{data:s,error:se}] = await Promise.all([
+      db.from('mappings').select('*').order('duty_name'),
+      db.from('schedules').select('*')
+    ]);
+    if(me||se){console.error(me||se); return}
+    mappings=m||[]; schedules=Object.fromEntries((s||[]).map(x=>[x.work_date,x]));
+    $('#setupBox').style.display='none';
+  } else {
+    mappings=localGet('mappings',[]); schedules=localGet('schedules',{});
+  }
+  await render();
+}
+async function render(){
+  $('#monthTitle').textContent=monthName(viewDate); renderMappingsToSelect(); await renderCalendar();
+}
+async function renderCalendar(){
+  const seq=++renderSeq;
+  const y=viewDate.getFullYear(),m=viewDate.getMonth(),grid=$('#calendarGrid');
+  grid.innerHTML='<div style="grid-column:1/-1;padding:30px;text-align:center;color:#8b9098">달력을 불러오는 중...</div>';
+  const holidays=await loadHolidayYear(y); if(seq!==renderSeq)return;
+  $('#holidayNote').textContent=Object.keys(holidays).length?'대한민국 공휴일은 자동으로 입력할 수 없게 처리됩니다.':'공휴일 정보를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.';
+  grid.innerHTML='';
+  const first=new Date(y,m,1), last=new Date(y,m+1,0); let startDow=first.getDay(); if(startDow===0) startDow=7;
+  let weekdayOffset=Math.min(startDow-1,5); for(let i=0;i<weekdayOffset;i++){const e=document.createElement('div');e.className='day empty';grid.appendChild(e)}
+  const today=new Date();
+  for(let d=1;d<=last.getDate();d++){
+    const dt=new Date(y,m,d), dow=dt.getDay(); if(dow===0||dow===6) continue;
+    const k=keyOf(y,m,d), item=schedules[k]||{}, holidayNames=holidays[k]||null;
+    const el=document.createElement('div'); el.className='day';
+    if(today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d)el.classList.add('today');
+    if(holidayNames){
+      el.classList.add('holiday-day');
+      const hname=holidayNames.join(' · ');
+      el.innerHTML=`<div class="date-row"><div class="date">${d}</div><div class="holiday-name" title="${esc(hname)}">${esc(hname)}</div></div>
+        <div class="holiday-box"><strong>공휴일</strong><span>중당 · 중교 제외</span></div>`;
+    } else {
+      const modified=(item.duty_name||item.swap_name) ? `<div class="modified">최종 <strong>${esc(item.updated_by||'기록 없음')}</strong>${item.updated_at?' · '+esc(formatUpdatedAt(item.updated_at)):''}</div>` : '';
+      el.innerHTML=`<div class="date-row"><div class="date">${d}</div></div>
+        <div class="slot duty" data-date="${k}"><span class="badge">중당</span><span class="name ${item.duty_name?'':'placeholder'}">${esc(item.duty_name||'+')}</span></div>
+        <div class="slot swap" data-date="${k}"><span class="badge">중교</span><span class="name ${item.swap_name?'':'placeholder'}">${esc(item.swap_name||'+')}</span></div>${modified}`;
+      el.querySelectorAll('.slot').forEach(x=>x.onclick=()=>openDay(k));
+    }
+    grid.appendChild(el);
+  }
+}
+function renderMappingsToSelect(){
+  const s=$('#dutySelect'); const cur=s.value;
+  s.innerHTML='<option value="">선택 안 함</option>'+mappings.map(x=>`<option value="${esc(x.duty_name)}">${esc(x.duty_name)}</option>`).join('');
+  if([...s.options].some(o=>o.value===cur))s.value=cur;
+}
+async function openDay(k){
+  const holidays=await loadHolidayYear(Number(k.slice(0,4))); if(holidays[k])return;
+  selectedDate=k; const item=schedules[k]||{};
+  $('#modalDateTitle').textContent=`${Number(k.slice(5,7))}월 ${Number(k.slice(8,10))}일`;
+  renderMappingsToSelect(); $('#dutySelect').value=item.duty_name||''; $('#swapInput').value=item.swap_name||''; $('#dayStatus').textContent='';
+  const info=$('#dayLastInfo');
+  if(item.updated_by||item.updated_at){info.innerHTML=`마지막 수정: <strong>${esc(item.updated_by||'기록 없음')}</strong>${item.updated_at?` · ${esc(formatUpdatedAt(item.updated_at))}`:''}`;info.classList.add('show')}else{info.classList.remove('show');info.textContent=''}
+  show('dayModal');
+}
+$('#dutySelect').onchange=()=>{const map=mappings.find(x=>x.duty_name===$('#dutySelect').value); if(map) $('#swapInput').value=map.swap_name; else if(!$('#dutySelect').value) $('#swapInput').value=''};
+async function saveDay(){
+  if(!ensureEditorName())return;
+  const holidays=await loadHolidayYear(Number(selectedDate.slice(0,4))); if(holidays[selectedDate])return setStatus('#dayStatus','공휴일에는 일정을 등록할 수 없습니다.',true);
+  const duty=$('#dutySelect').value.trim(), swap=$('#swapInput').value.trim(), now=new Date().toISOString();
+  const record={work_date:selectedDate,duty_name:duty||null,swap_name:swap||null,updated_by:editorName,updated_at:now};
+  if(online){const {error}=await db.from('schedules').upsert(record,{onConflict:'work_date'}); if(error)return setStatus('#dayStatus',error.message,true)}
+  else {schedules[selectedDate]=record;localSet('schedules',schedules)}
+  schedules[selectedDate]=record; hide('dayModal'); await renderCalendar();
+}
+async function deleteDay(){
+  if(!selectedDate)return; if(!ensureEditorName())return;
+  if(online){const {error}=await db.from('schedules').delete().eq('work_date',selectedDate); if(error)return setStatus('#dayStatus',error.message,true)}
+  delete schedules[selectedDate]; if(!online)localSet('schedules',schedules); hide('dayModal'); await renderCalendar();
+}
+function renderMappingList(){
+  const box=$('#mappingList');
+  box.innerHTML=mappings.length?mappings.map(x=>`<div class="mapping-row" data-id="${x.id||esc(x.duty_name)}"><input class="mini mduty" value="${esc(x.duty_name)}"><span class="arrow">→</span><input class="mini mswap" value="${esc(x.swap_name)}"><div><button class="mini saveMap">저장</button> <button class="mini delMap">삭제</button>${x.updated_by?`<div style="font-size:9px;color:#999;margin-top:5px">최종 ${esc(x.updated_by)}${x.updated_at?' · '+esc(formatUpdatedAt(x.updated_at)):''}</div>`:''}</div></div>`).join(''):'<div style="padding:18px 0;color:#888;font-size:13px">아직 등록된 매칭이 없습니다.</div>';
+  box.querySelectorAll('.saveMap').forEach(b=>b.onclick=()=>updateMapping(b.closest('.mapping-row'))); box.querySelectorAll('.delMap').forEach(b=>b.onclick=()=>deleteMapping(b.closest('.mapping-row')));
+}
+async function addMapping(){
+  if(!ensureEditorName())return;
+  const duty=$('#newDuty').value.trim(),swap=$('#newSwap').value.trim(); if(!duty||!swap)return setStatus('#mappingStatus','중당과 중교 이름을 모두 입력하세요.',true); if(mappings.some(x=>x.duty_name===duty))return setStatus('#mappingStatus','이미 등록된 중당 이름입니다.',true);
+  const now=new Date().toISOString();
+  if(online){const {data,error}=await db.from('mappings').insert({duty_name:duty,swap_name:swap,updated_by:editorName,updated_at:now}).select().single(); if(error)return setStatus('#mappingStatus',error.message,true); mappings.push(data)}
+  else {mappings.push({id:crypto.randomUUID(),duty_name:duty,swap_name:swap,updated_by:editorName,updated_at:now});localSet('mappings',mappings)}
+  $('#newDuty').value='';$('#newSwap').value='';setStatus('#mappingStatus','추가했습니다.');renderMappingList();renderMappingsToSelect();
+}
+async function updateMapping(row){
+  if(!ensureEditorName())return;
+  const id=row.dataset.id,duty=row.querySelector('.mduty').value.trim(),swap=row.querySelector('.mswap').value.trim(); if(!duty||!swap)return;
+  const old=mappings.find(x=>String(x.id||x.duty_name)===String(id)); if(!old)return;
+  if(mappings.some(x=>x!==old&&x.duty_name===duty))return setStatus('#mappingStatus','같은 중당 이름이 이미 있습니다.',true);
+  const now=new Date().toISOString();
+  if(online){const {error}=await db.from('mappings').update({duty_name:duty,swap_name:swap,updated_by:editorName,updated_at:now}).eq('id',old.id); if(error)return setStatus('#mappingStatus',error.message,true)}
+  old.duty_name=duty;old.swap_name=swap;old.updated_by=editorName;old.updated_at=now;if(!online)localSet('mappings',mappings);setStatus('#mappingStatus','수정했습니다.');renderMappingList();renderMappingsToSelect();
+}
+async function deleteMapping(row){
+  if(!ensureEditorName())return;
+  const id=row.dataset.id,old=mappings.find(x=>String(x.id||x.duty_name)===String(id)); if(!old)return;
+  if(online){const {error}=await db.from('mappings').delete().eq('id',old.id);if(error)return setStatus('#mappingStatus',error.message,true)}
+  mappings=mappings.filter(x=>x!==old);if(!online)localSet('mappings',mappings);renderMappingList();renderMappingsToSelect();
+}
+function setStatus(sel,msg,err=false){const e=$(sel);e.textContent=msg;e.className='status '+(err?'error':'ok')}
+function show(id){$('#'+id).classList.add('show')} function hide(id){$('#'+id).classList.remove('show')}
+$('#mappingBtn').onclick=()=>{renderMappingList();show('mappingModal')};
+$('#editorBtn').onclick=()=>{$('#editorNameInput').value=editorName;$('#editorStatus').textContent='';show('editorModal');setTimeout(()=>$('#editorNameInput').focus(),50)};
+$('#saveEditorBtn').onclick=()=>{const name=$('#editorNameInput').value.trim();if(!name)return setStatus('#editorStatus','이름을 입력하세요.',true);editorName=name;localStorage.setItem('lunchDutyEditorName',editorName);updateEditorChip();hide('editorModal')};
+$('#editorNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#saveEditorBtn').click()});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close)); document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='editorModal')hide(m.id)}));
+$('#prevBtn').onclick=async()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);$('#monthTitle').textContent=monthName(viewDate);await renderCalendar()};
+$('#nextBtn').onclick=async()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);$('#monthTitle').textContent=monthName(viewDate);await renderCalendar()};
+$('#saveDayBtn').onclick=saveDay;$('#deleteDayBtn').onclick=deleteDay;$('#addMappingBtn').onclick=addMapping;
+if(online){db.channel('calendar-sync').on('postgres_changes',{event:'*',schema:'public',table:'schedules'},()=>loadData()).on('postgres_changes',{event:'*',schema:'public',table:'mappings'},()=>loadData()).subscribe()}
+updateEditorChip();
+loadData().then(()=>{if(!editorName)show('editorModal')});
+</script>
+</body>
+</html>
