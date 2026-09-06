@@ -38,9 +38,22 @@
     .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-backdrop.show{display:flex}.modal{width:min(520px,100%);background:#fff;border-radius:20px;padding:20px;box-shadow:0 25px 70px rgba(0,0,0,.18)}
     .modal h3{margin:0 0 6px;font-size:20px}.modal p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.55}.field{margin-bottom:14px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#5e646c}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:#9fb0ff;box-shadow:0 0 0 3px #eef2ff}
     .last-info{margin:2px 0 14px;padding:10px 12px;border-radius:11px;background:#f7f8fa;color:#717780;font-size:11px;line-height:1.5;display:none}.last-info.show{display:block}
-    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.mapping-list{max-height:330px;overflow:auto;border-top:1px solid var(--line);margin-top:12px}.mapping-row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.arrow{color:#999}.mini{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}.status{font-size:12px;color:var(--muted);margin-top:10px}.status.ok{color:var(--secondary)}.status.error{color:var(--danger)}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .mapping-modal{width:min(680px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;overflow:hidden}
+    .mapping-modal>p{flex:0 0 auto}
+    .mapping-add{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px;background:#f8f9fb;border:1px solid var(--line);border-radius:14px;flex:0 0 auto}
+    .map-field{min-width:0}.map-label{display:block;font-size:10px;font-weight:800;color:#838991;margin:0 0 6px 2px}.map-field .mini{width:100%;min-width:0}
+    .mapping-list-head{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:0 2px 8px;font-size:12px;font-weight:700;color:#696f77;flex:0 0 auto}.mapping-count{font-size:11px;color:#9aa0a8;font-weight:600}
+    .mapping-list{min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;margin:0;padding:0 2px 2px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
+    .mapping-row{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 132px;gap:10px;align-items:center;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+    .mapping-row .arrow,.mapping-add .arrow{align-self:center;text-align:center;color:#a0a5ad;font-size:14px;padding-bottom:3px}
+    .map-controls{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:stretch}.map-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}.map-meta{font-size:9px;color:#9aa0a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-height:12px}
+    .mini{min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;outline:none}.mini:focus{border-color:#9fb0ff;box-shadow:0 0 0 3px #eef2ff}.mini.action{font-weight:700}.mini.action.save{background:#f4f6ff;color:#3158df;border-color:#e3e8ff}.mini.action.delete{background:#fff7f7;color:#d24c4c;border-color:#f4dddd}.mini.add{height:39px;padding:8px 14px;font-weight:800;background:var(--primary);border-color:var(--primary);color:#fff}
+    .status{font-size:12px;color:var(--muted);margin-top:10px}.status.ok{color:var(--secondary)}.status.error{color:var(--danger)}
     .setup{margin-top:16px;padding:14px 16px;border:1px dashed #cbd1dc;border-radius:14px;background:#fff;font-size:12px;color:#626873;line-height:1.6}.setup strong{color:#30343a}.holiday-note{margin-top:10px;font-size:11px;color:#858b93;text-align:right}
-    @media(max-width:760px){.app{padding:10px 8px}.topbar{align-items:flex-start;gap:8px;margin-bottom:12px}.title-wrap{min-width:0}.title-wrap h1{font-size:20px}.subtitle{font-size:11px;line-height:1.45}.actions{justify-content:flex-end;gap:6px}.actions .btn{padding:8px 9px;font-size:12px}.editor-chip{max-width:132px;padding:7px 9px;font-size:11px}.calendar-card{border-radius:16px}.month-head{padding:12px 8px;gap:10px}.month-head h2{font-size:18px;min-width:126px}.iconbtn{width:36px;height:36px}.weekdays div{padding:9px 1px;font-size:12px}.day{min-width:0;min-height:128px;padding:6px 4px}.date-row{margin-bottom:4px}.date{font-size:13px}.slot{min-width:0;width:100%;padding:6px 4px;gap:3px;margin-top:5px;border-radius:9px}.badge{flex:0 0 auto;font-size:9px;padding:2px 4px}.name{min-width:0;flex:1;font-size:10px}.holiday-name{max-width:42px;font-size:8px}.modified{font-size:7.5px;padding-top:5px;line-height:1.25;min-width:0}.mapping-row{grid-template-columns:1fr auto 1fr}.mapping-row>div{grid-column:1/-1;text-align:right}.mapping-row>button{grid-column:1/-1}.holiday-box{padding:6px 1px}.holiday-box strong{font-size:11px}.holiday-box span{font-size:9px}}
+    @media(max-width:760px){.app{padding:10px 8px}.topbar{align-items:flex-start;gap:8px;margin-bottom:12px}.title-wrap{min-width:0}.title-wrap h1{font-size:20px}.subtitle{font-size:11px;line-height:1.45}.actions{justify-content:flex-end;gap:6px}.actions .btn{padding:8px 9px;font-size:12px}.editor-chip{max-width:132px;padding:7px 9px;font-size:11px}.calendar-card{border-radius:16px}.month-head{padding:12px 8px;gap:10px}.month-head h2{font-size:18px;min-width:126px}.iconbtn{width:36px;height:36px}.weekdays div{padding:9px 1px;font-size:12px}.day{min-width:0;min-height:128px;padding:6px 4px}.date-row{margin-bottom:4px}.date{font-size:13px}.slot{min-width:0;width:100%;padding:6px 4px;gap:3px;margin-top:5px;border-radius:9px}.badge{flex:0 0 auto;font-size:9px;padding:2px 4px}.name{min-width:0;flex:1;font-size:10px}.holiday-name{max-width:42px;font-size:8px}.modified{font-size:7.5px;padding-top:5px;line-height:1.25;min-width:0}.holiday-box{padding:6px 1px}.holiday-box strong{font-size:11px}.holiday-box span{font-size:9px}
+      .modal-backdrop{align-items:flex-end;padding:0}.mapping-modal{width:100%;max-height:88vh;border-radius:22px 22px 0 0;padding:18px 16px 12px}.mapping-modal h3{font-size:19px}.mapping-modal>p{font-size:12px;margin-bottom:14px}.mapping-add{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:7px;padding:10px}.mapping-add .mini.add{grid-column:1/-1;width:100%;height:40px}.map-label{font-size:9px}.mapping-list-head{margin-top:12px}.mapping-row{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:7px;padding:10px}.mapping-row .map-controls{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:2px}.map-buttons{grid-template-columns:auto auto}.map-buttons .mini{padding:7px 12px}.map-meta{text-align:left}.mapping-modal .modal-actions{margin-top:10px}.mapping-modal .modal-actions .btn{width:100%;padding:11px}
+    }
 @media(max-width:390px){.app{padding:8px 4px}.day{padding:5px 3px;min-height:124px}.slot{padding:5px 3px;gap:2px}.badge{font-size:8px;padding:2px 3px}.name{font-size:9.5px}.modified{font-size:7px}.weekdays div{font-size:11px}.editor-chip{max-width:118px}.actions .btn{font-size:11px;padding:7px 8px}}
   </style>
 </head>
@@ -78,12 +91,18 @@
 </div>
 
 <div class="modal-backdrop" id="mappingModal">
-  <div class="modal">
-    <h3>중당 · 중교 매칭 관리</h3><p>한 중당에는 중교 1명만 고정 연결됩니다. 매칭을 수정해도 이미 저장된 과거 일정은 바뀌지 않습니다.</p>
-    <div class="mapping-row" style="grid-template-columns:1fr auto 1fr auto;border-top:1px solid var(--line)">
-      <input class="mini" id="newDuty" placeholder="중당 이름"/><span class="arrow">→</span><input class="mini" id="newSwap" placeholder="중교 이름"/><button class="mini" id="addMappingBtn">추가</button>
+  <div class="modal mapping-modal">
+    <h3>중당 · 중교 매칭 관리</h3>
+    <p>중당을 선택하면 연결된 중교가 자동 등록됩니다. 매칭을 바꿔도 이미 저장된 과거 일정은 그대로 유지됩니다.</p>
+    <div class="mapping-add">
+      <label class="map-field"><span class="map-label">중당</span><input class="mini" id="newDuty" placeholder="이름 입력"/></label>
+      <span class="arrow">→</span>
+      <label class="map-field"><span class="map-label">중교</span><input class="mini" id="newSwap" placeholder="이름 입력"/></label>
+      <button class="mini add" id="addMappingBtn">추가</button>
     </div>
-    <div class="mapping-list" id="mappingList"></div><div class="status" id="mappingStatus"></div>
+    <div class="mapping-list-head"><span>등록된 매칭</span><span class="mapping-count" id="mappingCount"></span></div>
+    <div class="mapping-list" id="mappingList"></div>
+    <div class="status" id="mappingStatus"></div>
     <div class="modal-actions"><button class="btn" data-close="mappingModal">닫기</button></div>
   </div>
 </div>
@@ -221,8 +240,18 @@ async function deleteDay(){
 }
 function renderMappingList(){
   const box=$('#mappingList');
-  box.innerHTML=mappings.length?mappings.map(x=>`<div class="mapping-row" data-id="${x.id||esc(x.duty_name)}"><input class="mini mduty" value="${esc(x.duty_name)}"><span class="arrow">→</span><input class="mini mswap" value="${esc(x.swap_name)}"><div><button class="mini saveMap">저장</button> <button class="mini delMap">삭제</button>${x.updated_by?`<div style="font-size:9px;color:#999;margin-top:5px">최종 ${esc(x.updated_by)}${x.updated_at?' · '+esc(formatUpdatedAt(x.updated_at)):''}</div>`:''}</div></div>`).join(''):'<div style="padding:18px 0;color:#888;font-size:13px">아직 등록된 매칭이 없습니다.</div>';
-  box.querySelectorAll('.saveMap').forEach(b=>b.onclick=()=>updateMapping(b.closest('.mapping-row'))); box.querySelectorAll('.delMap').forEach(b=>b.onclick=()=>deleteMapping(b.closest('.mapping-row')));
+  $('#mappingCount').textContent=`${mappings.length}개`;
+  box.innerHTML=mappings.length?mappings.map(x=>`<div class="mapping-row" data-id="${x.id||esc(x.duty_name)}">
+    <label class="map-field"><span class="map-label">중당</span><input class="mini mduty" value="${esc(x.duty_name)}"></label>
+    <span class="arrow">→</span>
+    <label class="map-field"><span class="map-label">중교</span><input class="mini mswap" value="${esc(x.swap_name)}"></label>
+    <div class="map-controls">
+      <div class="map-meta">${x.updated_by?`최종 ${esc(x.updated_by)}${x.updated_at?' · '+esc(formatUpdatedAt(x.updated_at)):''}`:' '}</div>
+      <div class="map-buttons"><button class="mini action save saveMap">저장</button><button class="mini action delete delMap">삭제</button></div>
+    </div>
+  </div>`).join(''):'<div style="padding:22px 4px;color:#888;font-size:13px;text-align:center">아직 등록된 매칭이 없습니다.</div>';
+  box.querySelectorAll('.saveMap').forEach(b=>b.onclick=()=>updateMapping(b.closest('.mapping-row')));
+  box.querySelectorAll('.delMap').forEach(b=>b.onclick=()=>deleteMapping(b.closest('.mapping-row')));
 }
 async function addMapping(){
   if(!ensureEditorName())return;
@@ -257,6 +286,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.datase
 $('#prevBtn').onclick=async()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);$('#monthTitle').textContent=monthName(viewDate);await renderCalendar()};
 $('#nextBtn').onclick=async()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);$('#monthTitle').textContent=monthName(viewDate);await renderCalendar()};
 $('#saveDayBtn').onclick=saveDay;$('#deleteDayBtn').onclick=deleteDay;$('#addMappingBtn').onclick=addMapping;
+['#newDuty','#newSwap'].forEach(sel=>$(sel).addEventListener('keydown',e=>{if(e.key==='Enter')addMapping()}));
 if(online){db.channel('calendar-sync').on('postgres_changes',{event:'*',schema:'public',table:'schedules'},()=>loadData()).on('postgres_changes',{event:'*',schema:'public',table:'mappings'},()=>loadData()).subscribe()}
 updateEditorChip();
 loadData().then(()=>{if(!editorName)show('editorModal')});
